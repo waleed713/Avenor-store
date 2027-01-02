@@ -6,6 +6,7 @@ import { getProduct, inStock } from '@/data/products';
 import { DELIVERY_METHODS } from '@/data/config';
 import { FIT_NOTES } from '@/data/sizes';
 import { MAX_QTY } from '@/lib/pricing';
+import { ProgressButton } from './Fx';
 import { Img } from './Img';
 import { GuideLink, SizePicker, Swatches, WishButton } from './ProductBits';
 import { parseSizes, usePersisted, useStore } from './Store';
@@ -25,10 +26,11 @@ export function ProductView({ id }: { id: string }) {
   const shots = [{ name: v.image, label: 'Product', cls: '' }, v.worn ? { name: v.worn, label: 'On foot', cls: 'cover' } : { name: v.image, label: 'Detail', cls: 'zoom' }];
   const available = inStock(product);
   const max = Math.min(MAX_QTY, size ? product.stock[size] : MAX_QTY);
-  const buy = () => {
-    if (!size) { setError('Please select a size first.'); document.getElementById('size-block')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    add({ id, variant: variantId, size, qty: Math.min(qty, max) });
+  const check = () => {
+    if (!size) { setError('Please select a size first.'); document.getElementById('size-block')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return !!size;
   };
+  const buy = () => add({ id, variant: variantId, size, qty: Math.min(qty, max) });
   return (
     <div className="wrap pdp">
       <div className="pdp__gallery">
@@ -49,18 +51,18 @@ export function ProductView({ id }: { id: string }) {
         <p className="small muted"><b>Fit:</b> {FIT_NOTES[product.categories[0]]}</p>
         <div className="row">
           <div className="stepper"><button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(qty - 1)}><FontAwesomeIcon icon={faMinus} /></button><output aria-label="Quantity">{qty}</output><button type="button" aria-label="Increase quantity" disabled={qty >= max} onClick={() => setQty(qty + 1)}><FontAwesomeIcon icon={faPlus} /></button></div>
-          <button type="button" className="btn btn--ink grow" disabled={!available} onClick={buy}>{available ? 'Add to Bag' : 'Sold out'}</button>
+          <ProgressButton className="btn btn--ink grow" disabled={!available} check={check} run={buy}>{available ? 'Add to Bag' : 'Sold out'}</ProgressButton>
           <WishButton product={product} />
         </div>
         <div className="accordion">
           <details open><summary>Product details</summary><p>{product.description}</p><ul>{product.details.map((d) => <li key={d}>{d}</li>)}</ul></details>
-          <details><summary><FontAwesomeIcon icon={faTruck} /> Delivery</summary><ul>{DELIVERY_METHODS.map((m) => <li key={m.id}>{m.label}: {m.eta}, {format(m.price)}</li>)}</ul></details>
+          <details><summary><FontAwesomeIcon icon={faTruck} /> Delivery</summary><ul>{DELIVERY_METHODS.map((m) => <li key={m.id}>{m.label}: {m.eta}</li>)}</ul></details>
           <details><summary><FontAwesomeIcon icon={faRotateLeft} /> Returns</summary><p>Unworn pairs in original packaging may be returned within 30 days of delivery.</p></details>
         </div>
       </div>
       <div className="buybar">
         <div><b>{product.name}</b><span>{format(product.price)}{size ? ` · EU ${size}` : ''}</span></div>
-        <button type="button" className="btn btn--citron" disabled={!available} onClick={buy}>{!available ? 'Sold out' : size ? 'Add to Bag' : 'Select size'}</button>
+        <ProgressButton className="btn btn--citron" disabled={!available} check={check} run={buy}>{!available ? 'Sold out' : size ? 'Add to Bag' : 'Select size'}</ProgressButton>
       </div>
     </div>
   );

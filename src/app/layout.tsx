@@ -11,6 +11,7 @@ import '@/styles/layout.css';
 import '@/styles/product.css';
 import '@/styles/home.css';
 import '@/styles/pages.css';
+import '@/styles/fx.css';
 import { SITE_URL, STORE } from '@/data/config';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';

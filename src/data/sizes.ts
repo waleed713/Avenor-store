@@ -15,5 +15,5 @@ export const FIT_NOTES: Record<string, string> = {
   sandals: 'Your heel should sit fully on the footbed with a small margin around the toes.',
   heels: 'Pointed toes feel closer at the front. Between sizes or with wider feet, choose the larger one.',
   slides: 'Choose your usual size. Between sizes, choose the larger one.',
-  boots: 'Allow for the sock you will wear. The elastic panels should feel snug on first wear.',
+  boots: 'Allow for the sock you will wear. Between sizes, choose the larger one.',
 };

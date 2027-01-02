@@ -1,9 +1,9 @@
 'use client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faHeart as solidHeart, faRulerHorizontal } from '@fortawesome/free-solid-svg-icons';
-import { faHeart } from '@fortawesome/free-regular-svg-icons';
+import { faRulerHorizontal } from '@fortawesome/free-solid-svg-icons';
 import { SIZE_CHART, type Gender } from '@/data/sizes';
 import type { Product } from '@/data/products';
+import { LiquidHeart } from './Fx';
 import { useStore } from './Store';
 
 export function Swatches({ product, value, onChange }: { product: Product; value: string; onChange: (v: string) => void }) {
@@ -33,7 +33,7 @@ export function WishButton({ product, className = '' }: { product: Product; clas
   const on = wishlist.includes(product.id);
   return (
     <button type="button" className={`iconbtn wish ${on ? 'wish--on' : ''} ${className}`} aria-pressed={on} aria-label={`${on ? 'Remove' : 'Save'} ${product.name} ${on ? 'from' : 'to'} wishlist`} onClick={() => toggleWish(product.id)}>
-      <FontAwesomeIcon icon={on ? solidHeart : faHeart} />
+      <LiquidHeart />
     </button>
   );
 }

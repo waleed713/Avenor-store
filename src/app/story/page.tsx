@@ -18,7 +18,7 @@ export default function Page() {
     <>
       <Crumbs trail={[['Our Story', '/story']]} />
       <header className="panel storyhero">
-        <Img name="duo" alt="Two people in neutral tailoring leaning against a stone column" sizes="(max-width: 800px) 200vw, 100vw" eager />
+        <Img name="duo" alt="Two people in neutral tailoring leaning against a stone column" sizes="100vw" eager />
         <div><p className="eyebrow">Our Story</p><h1 className="display display--xxl">Smart <span className="mark">comfort.</span></h1></div>
       </header>
 

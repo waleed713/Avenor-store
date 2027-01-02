@@ -13,16 +13,14 @@ export const CURRENCIES = {
 } as const;
 export type Currency = keyof typeof CURRENCIES;
 
-/** All amounts in US cents. Demo values. */
-export const FREE_SHIPPING_THRESHOLD = 25000;
-export const DELIVERY_METHODS = [
-  { id: 'standard', label: 'Standard International', eta: '6 to 10 business days', price: 1500, freeOverThreshold: true },
-  { id: 'express', label: 'Express International', eta: '3 to 5 business days', price: 3200, freeOverThreshold: false },
-  { id: 'priority', label: 'Priority Courier', eta: '1 to 3 business days', price: 5500, freeOverThreshold: false },
-] as const;
+/** All amounts in US cents. Shipping is built into product prices, so nothing is added at checkout. */
+export const DELIVERY_METHODS = [{ id: 'standard', label: 'Standard International', eta: '6 to 10 business days' }] as const;
 export type DeliveryId = (typeof DELIVERY_METHODS)[number]['id'];
 
-export const PROMOS: Record<string, number> = { SMART10: 0.1 };
+export const PROMOS: Record<string, number> = { WALEED: 0.2 };
+/** Applied automatically on the subtotal. It does not add to a promo code: the larger discount wins. */
+export const BULK_OFFER = { threshold: 100000, rate: 0.4 };
+export const NEW_SINCE = '2026-12-28';
 
 export const PAYMENT_METHODS = ['Visa', 'Mastercard', 'American Express', 'PayPal', 'Apple Pay', 'Google Pay'] as const;
 

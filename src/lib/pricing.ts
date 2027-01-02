@@ -1,4 +1,4 @@
-import { CURRENCIES, DELIVERY_METHODS, FREE_SHIPPING_THRESHOLD, PROMOS, type Currency, type DeliveryId } from '@/data/config';
+import { BULK_OFFER, CURRENCIES, PROMOS, type Currency } from '@/data/config';
 import { getProduct } from '@/data/products';
 
 export interface CartLine { id: string; variant: string; size: number; qty: number }
@@ -24,14 +24,13 @@ export function sanitizeCart(input: unknown): CartLine[] {
 }
 
 /** Single source of truth for totals, used by the browser for display and by the server to verify. */
-export function totals(lines: CartLine[], promo = '', delivery: DeliveryId = 'standard') {
+export function totals(lines: CartLine[], promo = '') {
   const subtotal = lines.reduce((s, l) => s + (getProduct(l.id)?.price ?? 0) * l.qty, 0);
-  const rate = Object.hasOwn(PROMOS, promo) ? PROMOS[promo] : 0;
-  const discount = Math.round(subtotal * rate);
-  const method = DELIVERY_METHODS.find((m) => m.id === delivery) ?? DELIVERY_METHODS[0];
-  const free = method.freeOverThreshold && subtotal - discount >= FREE_SHIPPING_THRESHOLD;
-  const shipping = !lines.length || free ? 0 : method.price;
-  return { subtotal, discount, shipping, total: subtotal - discount + shipping };
+  const code = Object.hasOwn(PROMOS, promo) ? PROMOS[promo] : 0;
+  const bulk = subtotal >= BULK_OFFER.threshold ? BULK_OFFER.rate : 0;
+  const discount = Math.round(subtotal * Math.max(code, bulk));
+  const offer = !discount ? '' : bulk >= code ? `${bulk * 100}% off` : `${promo} ${code * 100}% off`;
+  return { subtotal, discount, offer, total: subtotal - discount };
 }
 
 export function money(cents: number, currency: Currency) {

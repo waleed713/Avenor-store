@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRightArrowLeft, faBagShopping, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { inStock, type Product } from '@/data/products';
+import { ProgressButton } from './Fx';
 import { Img } from './Img';
 import { GuideLink, SizePicker, Swatches, WishButton } from './ProductBits';
 import { parseSizes, usePersisted, useStore } from './Store';
@@ -21,10 +22,6 @@ export function ProductCard({ product, note }: { product: Product; note?: string
   const v = product.variants.find((x) => x.id === variantId)!;
   const available = inStock(product);
 
-  const quickAdd = () => {
-    if (!size) return setError(true);
-    add({ id: product.id, variant: variantId, size, qty: 1 });
-  };
 
   return (
     <article className={`card ${alt ? 'card--alt' : ''}`}>
@@ -46,9 +43,9 @@ export function ProductCard({ product, note }: { product: Product; note?: string
           <SizePicker product={product} value={size} onChange={(n) => { setSize(n); setError(false); }} />
           <GuideLink gender={product.gender} size={size} />
           <div className="card__actions">
-            <button type="button" className="btn btn--citron btn--small" disabled={!available} onClick={quickAdd}>
+            <ProgressButton className="btn btn--citron btn--small" disabled={!available} check={() => { if (!size) setError(true); return !!size; }} run={() => add({ id: product.id, variant: variantId, size, qty: 1 })}>
               <FontAwesomeIcon icon={faBagShopping} /> {!available ? 'Sold out' : error ? 'Select a size' : 'Add to Bag'}
-            </button>
+            </ProgressButton>
             <button type="button" className="textbtn" onClick={() => setQuick(product.id)}>Quick view</button>
           </div>
         </div>

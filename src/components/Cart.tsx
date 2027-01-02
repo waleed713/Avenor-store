@@ -3,31 +3,30 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { FREE_SHIPPING_THRESHOLD, PROMOS } from '@/data/config';
+import { BULK_OFFER, PROMOS } from '@/data/config';
 import { getProduct } from '@/data/products';
 import { SIZE_CHART } from '@/data/sizes';
 import { MAX_QTY, lineKey, totals } from '@/lib/pricing';
+import { HoldButton } from './Fx';
 import { Img } from './Img';
 import { useStore } from './Store';
 
-export function Summary({ t, label = 'Estimated shipping' }: { t: ReturnType<typeof totals>; label?: string }) {
+export function Summary({ t }: { t: ReturnType<typeof totals> }) {
   const { format } = useStore();
   return (
     <dl className="summary">
       <div><dt>Subtotal</dt><dd>{format(t.subtotal)}</dd></div>
-      {t.discount > 0 && <div><dt>Discount</dt><dd>−{format(t.discount)}</dd></div>}
-      <div><dt>{label}</dt><dd>{t.shipping ? format(t.shipping) : 'Free'}</dd></div>
+      {t.discount > 0 && <div><dt>Discount{t.offer && ` (${t.offer})`}</dt><dd>−{format(t.discount)}</dd></div>}
       <div className="summary__total"><dt>Total</dt><dd data-testid="total">{format(t.total)}</dd></div>
     </dl>
   );
 }
 
 export function CartContents({ compact }: { compact?: boolean }) {
-  const { cart, promo, setPromo, update, remove, format, setPanel } = useStore();
+  const { cart, promo, setPromo, update, remove, clear, format, setPanel } = useStore();
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
   const t = totals(cart, promo);
-  const goods = t.subtotal - t.discount;
   const close = () => setPanel(null);
 
   if (!cart.length) return (
@@ -40,8 +39,8 @@ export function CartContents({ compact }: { compact?: boolean }) {
     <div className={compact ? 'cart cart--compact' : 'cart'}>
       <div>
         <div className="progress">
-          <p>{goods >= FREE_SHIPPING_THRESHOLD ? 'You have free standard shipping.' : `${format(FREE_SHIPPING_THRESHOLD - goods)} away from free standard shipping.`}</p>
-          <progress max={FREE_SHIPPING_THRESHOLD} value={Math.min(goods, FREE_SHIPPING_THRESHOLD)} aria-label="Progress to free shipping" />
+          <p>{t.subtotal >= BULK_OFFER.threshold ? '40% off is applied to your bag.' : `Add ${format(BULK_OFFER.threshold - t.subtotal)} more to get 40% off.`}</p>
+          <progress max={BULK_OFFER.threshold} value={Math.min(t.subtotal, BULK_OFFER.threshold)} aria-label="Progress to the 40% offer" />
         </div>
         <ul className="lines">
           {cart.map((l) => {
@@ -69,9 +68,10 @@ export function CartContents({ compact }: { compact?: boolean }) {
             );
           })}
         </ul>
+        <HoldButton className="cart__clear" run={clear}>Hold to clear bag</HoldButton>
       </div>
       <aside className="cart__side">
-        <form className="promo" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (Object.hasOwn(PROMOS, c)) { setPromo(c); setMsg(`${c} applied.`); } else setMsg('That code is not valid.'); }}>
+        <form className="promo" onSubmit={(e) => { e.preventDefault(); const c = code.trim().toUpperCase(); if (Object.hasOwn(PROMOS, c)) { setPromo(c); setMsg(t.subtotal >= BULK_OFFER.threshold ? `${c} saved. Your 40% offer is higher, so it stays applied.` : `${c} applied.`); } else setMsg('That code is not valid.'); }}>
           <label htmlFor={compact ? 'promo-d' : 'promo'}>Promo code</label>
           <div className="row"><input id={compact ? 'promo-d' : 'promo'} value={code} maxLength={20} onChange={(e) => setCode(e.target.value)} /><button className="btn btn--line btn--small">Apply</button></div>
           <p role="status" className="small">{msg}</p>

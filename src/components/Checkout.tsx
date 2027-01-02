@@ -8,6 +8,7 @@ import { getProduct } from '@/data/products';
 import { totals, type CartLine } from '@/lib/pricing';
 import { fieldError, type Address } from '@/lib/validate';
 import { Summary } from './Cart';
+import { ProgressButton } from './Fx';
 import { Img } from './Img';
 import { useStore } from './Store';
 
@@ -44,7 +45,7 @@ export function Checkout() {
   const [busy, setBusy] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
   const top = useRef<HTMLDivElement>(null);
-  const t = totals(cart, promo, delivery);
+  const t = totals(cart, promo);
   const go = (n: number) => { setStep(n); setProblem(''); top.current?.scrollIntoView({ block: 'start' }); };
 
   const next = (e: React.FormEvent<HTMLFormElement>) => {
@@ -80,7 +81,7 @@ export function Checkout() {
         <h1 className="display display--l">Thank you, {order.address.fullName.split(' ')[0]}.</h1>
         <p>Order reference <b data-testid="order-id">{order.orderId}</b></p>
         <div className="confirm__grid">
-          <section><h2>Items</h2><OrderLines lines={order.lines} /><Summary t={order.totals} label="Shipping" /></section>
+          <section><h2>Items</h2><OrderLines lines={order.lines} /><Summary t={order.totals} /></section>
           <section><h2>Shipping to</h2><address>{order.address.fullName}<br />{order.address.street}<br />{[order.address.city, order.address.state, order.address.postal].filter(Boolean).join(', ')}<br />{names?.of(order.address.country)}<br />{order.address.email}<br />{order.address.phone}</address><h2>Delivery</h2><p>{m.label}, {m.eta}</p><h2>Payment</h2><p>{order.payment}. Not charged.</p></section>
         </div>
         <Link href="/shop" className="btn btn--ink">Continue Shopping</Link>
@@ -104,7 +105,7 @@ export function Checkout() {
                 <p className="error" id={`${f}-e`}>{errors[f]}</p>
               </div>
             ); })}
-            {step === 2 && <fieldset><legend>Delivery method</legend>{DELIVERY_METHODS.map((m) => <label key={m.id} className="option"><input type="radio" name="delivery" checked={delivery === m.id} onChange={() => setDelivery(m.id)} /><span><b>{m.label}</b><small>{m.eta}</small></span><span>{totals(cart, promo, m.id).shipping ? format(m.price) : 'Free'}</span></label>)}</fieldset>}
+            {step === 2 && <fieldset><legend>Delivery method</legend>{DELIVERY_METHODS.map((m) => <label key={m.id} className="option"><input type="radio" name="delivery" checked={delivery === m.id} onChange={() => setDelivery(m.id)} /><span><b>{m.label}</b><small>{m.eta}</small></span></label>)}</fieldset>}
             {step === 3 && <fieldset><legend>Payment method</legend>{PAYMENT_METHODS.map((m) => <label key={m} className="option"><input type="radio" name="payment" checked={payment === m} onChange={() => { setPayment(m); setProblem(''); }} /><span><b>{m}</b><small>No charge at this step</small></span></label>)}</fieldset>}
             <p className="error" role="alert">{problem}</p>
             <div className="row">{step > 0 ? <button type="button" className="textbtn" onClick={() => go(step - 1)}>Back</button> : <Link href="/cart" className="textbtn">Back to bag</Link>}<button className="btn btn--ink grow">Continue</button></div>
@@ -115,11 +116,11 @@ export function Checkout() {
               {([['Contact', `${a.fullName}, ${a.email}, ${a.phone}`, 0], ['Ship to', [a.street, a.city, a.state, a.postal, names?.of(a.country)].filter(Boolean).join(', '), 1], ['Delivery', DELIVERY_METHODS.find((m) => m.id === delivery)!.label, 2], ['Payment', payment, 3]] as const).map(([k, val, s]) => <div key={k}><dt>{k}</dt><dd>{val}</dd><button type="button" className="textbtn" onClick={() => go(s)}>Edit</button></div>)}
             </dl>
             <p className="error" role="alert">{problem}</p>
-            <button type="button" className="btn btn--citron" disabled={busy} onClick={place}>{busy ? 'Checking your order…' : 'Complete Checkout'}</button>
+            <ProgressButton className="btn btn--citron" disabled={busy} run={place} done="Checked">{busy ? 'Checking your order…' : 'Complete Checkout'}</ProgressButton>
           </div>
         )}
       </div>
-      <aside className="checkout__side"><h2>Order summary</h2><OrderLines lines={cart} /><Summary t={t} label="Shipping" /></aside>
+      <aside className="checkout__side"><h2>Order summary</h2><OrderLines lines={cart} /><Summary t={t} /></aside>
     </div>
   );
 }

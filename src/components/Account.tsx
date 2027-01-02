@@ -6,6 +6,7 @@ import { CURRENCIES, type Currency } from '@/data/config';
 import { getProduct } from '@/data/products';
 import { SIZE_CHART } from '@/data/sizes';
 import { OrderLines } from './Checkout';
+import { HoldButton } from './Fx';
 import { Arrow } from './Sections';
 import { Rail, Recent } from './Shelves';
 import { parseOrders, parseSizes, save, usePersisted, useStore } from './Store';
@@ -33,6 +34,7 @@ export function Account() {
               <OrderLines lines={o.lines} />
             </details>
           )) : <div className="box__empty"><p>You have no orders yet.</p><Link href="/shop" className="btn btn--ink">Start Shopping <Arrow /></Link></div>}
+          {orders.length > 0 && <HoldButton run={() => { save('avenor.orders', []); notify('Order history cleared'); }}>Hold to clear history</HoldButton>}
         </section>
         <div className="account__side">
           <section className="box" aria-labelledby="pref-h">

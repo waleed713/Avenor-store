@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   const promo = typeof body.promo === 'string' && Object.hasOwn(PROMOS, body.promo) ? body.promo : '';
 
   // Totals are always recalculated here; nothing money-related is read from the browser.
-  const t = totals(lines, promo, method.id);
+  const t = totals(lines, promo);
   const orderId = `AV-${randomBytes(4).toString('hex').toUpperCase()}`;
   await paymentProvider.createPayment({ orderId, amountUsdCents: t.total, method: payment });
   return NextResponse.json({ orderId, lines, address, delivery: method.id, payment, totals: t }, { headers: { 'Cache-Control': 'no-store' } });

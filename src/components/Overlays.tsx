@@ -12,6 +12,7 @@ import { search } from '@/lib/catalogue';
 import { NAV } from './nav';
 import { CartContents } from './Cart';
 import { Dialog } from './Dialog';
+import { Glide, ProgressButton } from './Fx';
 import { Img } from './Img';
 import { GuideLink, SizePicker, Swatches, WishButton } from './ProductBits';
 import { parseSizes, save, strings, useStore, usePersisted } from './Store';
@@ -43,7 +44,7 @@ function QuickView({ product }: { product: Product }) {
           <GuideLink gender={product.gender} size={size} />
           <p className="error" role="alert">{error}</p>
           <div className="row">
-            <button type="button" className="btn btn--ink grow" disabled={!Object.values(product.stock).some(Boolean)} onClick={() => (size ? add({ id: product.id, variant: variantId, size, qty: 1 }) : setError('Please select a size first.'))}>{Object.values(product.stock).some(Boolean) ? 'Add to Bag' : 'Sold out'}</button>
+            <ProgressButton className="btn btn--ink grow" disabled={!Object.values(product.stock).some(Boolean)} check={() => { if (!size) setError('Please select a size first.'); return !!size; }} run={() => add({ id: product.id, variant: variantId, size, qty: 1 })}>{Object.values(product.stock).some(Boolean) ? 'Add to Bag' : 'Sold out'}</ProgressButton>
             <WishButton product={product} />
           </div>
           <Link href={`/product/${product.id}`} className="textlink" onClick={() => setQuick(null)}>View Full Details <FontAwesomeIcon icon={faArrowRight} /></Link>
@@ -60,6 +61,7 @@ function SizeGuide({ initial }: { initial: Gender }) {
     <Dialog label="Size guide" className="dialog--guide" onClose={() => setGuide(null)}>
       <h2 className="display display--m">Size guide</h2>
       <div className="tabs" role="group" aria-label="Sizing for">
+        <Glide active="[aria-pressed=true]" />
         {(['women', 'men'] as const).map((x) => <button key={x} type="button" aria-pressed={g === x} onClick={() => setG(x)}>{x === 'men' ? "Men's" : "Women's"}</button>)}
       </div>
       <table className="table">

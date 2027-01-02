@@ -2,6 +2,8 @@
 import sys, json, pathlib
 from PIL import Image, ImageOps
 src, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+# optional second batch: <new> holds the new-arrival photos (<id>.jpg), <cut> the colour cut-outs from variants.py
+new, cut = (pathlib.Path(a) for a in sys.argv[3:5]) if len(sys.argv) > 4 else (None, None)
 Z1, Z2 = src/'z1', src/'z2'
 products = {
  'court': (Z2/"THE COURT Men's Sneakers 1.jfif", Z2/"THE COURT Men's Sneakers 2.jfif"),
@@ -41,5 +43,13 @@ for k, (a, b) in products.items():
     if b: save(f'{k}-worn', load(b), [480, 800, 1200])
 for k, p in editorial.items():
     save(k, load(p), [640, 960, 1344])
+# new arrivals: square photos cropped to 4:5 around the shoes (centre x in source pixels)
+CENTRES = {'aura': 560, 'rider': 565, 'sienna': 542, 'terra': 522, 'bridle': 519, 'duke': 526, 'riva': 520, 'amara': 517, 'vera': 512}
+if new:
+    for k, cx in CENTRES.items():
+        im = load(new/f'{k}.jpg'); w = round(im.height*.8); x = min(max(0, cx-w//2), im.width-w)
+        save(k, im.crop((x, 0, x+w, im.height)), [480, 819])
+    for p in sorted(cut.glob('*.png')):
+        save(p.stem, load(p), [480, 800, 960])
 (out.parent.parent/'src/data').mkdir(parents=True, exist_ok=True)
 (out.parent.parent/'src/data/images.json').write_text(json.dumps(manifest))

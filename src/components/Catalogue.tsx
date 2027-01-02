@@ -6,6 +6,7 @@ import { CATEGORIES, PRODUCTS } from '@/data/products';
 import { ALL_EU } from '@/data/sizes';
 import { applyFilters, COLOURS, EMPTY, MAX_PRICE, type Filters } from '@/lib/catalogue';
 import { Dialog } from './Dialog';
+import { Dropdown, Glide } from './Fx';
 import { ProductCard } from './ProductCard';
 import { useStore } from './Store';
 
@@ -34,7 +35,8 @@ export function Catalogue({ locked = {}, initial = {} }: { locked?: Partial<Filt
   return (
     <section className="wrap catalogue" aria-label="Products">
       {!locked.category && cats.length > 1 && (
-        <div className="chips" role="group" aria-label="Category">
+        <div className="chips chips--glide" role="group" aria-label="Category">
+          <Glide active="[aria-pressed=true]" />
           <button type="button" className="chip" aria-pressed={!f.category} onClick={() => set({ category: '' })}>All <sup>{scope.length}</sup></button>
           {cats.map((c) => <button key={c.slug} type="button" className="chip" aria-pressed={f.category === c.slug} onClick={() => set({ category: c.slug })}>{c.name} <sup>{scope.filter((p) => p.categories.includes(c.slug)).length}</sup></button>)}
         </div>
@@ -43,7 +45,7 @@ export function Catalogue({ locked = {}, initial = {} }: { locked?: Partial<Filt
         <label className="toolbar__search"><FontAwesomeIcon icon={faMagnifyingGlass} /><input type="search" value={f.q} placeholder="Search this collection" aria-label="Search this collection" onChange={(e) => set({ q: e.target.value })} /></label>
         <p role="status" data-testid="count"><b>{list.length}</b> {list.length === 1 ? 'product' : 'products'}</p>
         <button type="button" className="btn btn--line btn--small toolbar__filter" onClick={() => setOpen(true)}><FontAwesomeIcon icon={faSliders} /> Filters{active ? ` (${active})` : ''}</button>
-        <label className="toolbar__sort"><span className="sr-only">Sort by</span><select value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters['sort'] })}><option value="newest">Newest</option><option value="popular">Most popular</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select></label>
+        <Dropdown className="toolbar__sort" label="Sort by" value={f.sort} options={[['newest', 'Newest'], ['popular', 'Most popular'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low']]} onChange={(sort: Filters['sort']) => set({ sort })} />
       </div>
       <div className="toolbar__inline">{controls}</div>
       {(active > 0 || f.q || (f.category && !locked.category)) && <button type="button" className="textbtn" onClick={clear}>Clear all filters</button>}

@@ -1,0 +1,79 @@
+/* Micro-interactions */
+
+/* 1. Search Expand */
+.searchbtn { display: inline-flex; align-items: center; justify-content: flex-start; width: 2.75rem; height: 2.75rem; padding-left: .85rem; overflow: hidden; border-radius: var(--pill); border: 1px solid transparent; transition: width .45s cubic-bezier(.3,1.25,.5,1), background var(--fast), border-color var(--fast); }
+.searchbtn span { font-size: .8125rem; font-weight: 600; margin-left: .7rem; opacity: 0; white-space: nowrap; transition: opacity var(--fast); }
+@media (min-width: 961px) {
+  .searchbtn:hover, .searchbtn:focus-visible { width: 8.5rem; border-color: var(--ink); background: var(--white); }
+  .searchbtn:hover span, .searchbtn:focus-visible span { opacity: 1; }
+}
+.dialog--search { animation: reveal .55s var(--ease); }
+@keyframes reveal { from { clip-path: circle(0% at 92% 0); } to { clip-path: circle(150% at 92% 0); } }
+.dialog--search .search { animation: grow .6s .1s var(--ease) backwards; transform-origin: right; }
+@keyframes grow { from { transform: scaleX(.25); opacity: 0; } }
+
+/* 2. Skeleton Handoff */
+img { transition: opacity .5s var(--ease); }
+img[data-loading] { opacity: 0 !important; }
+.card__stage:has(.card__img--main[data-loading]), .pdp__main:has(img[data-loading]), .tile:has(img[data-loading]), .line a:has(img[data-loading]), .sk {
+  background: linear-gradient(100deg, #ece7dc 35%, #f8f6f1 50%, #ece7dc 65%) 0 0 / 250% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.skeleton { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--s3); margin-block: var(--gap); }
+.sk { aspect-ratio: 4/5; border-radius: var(--r2); }
+
+/* 3. Tab Pill Glide */
+.glide { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; border-radius: var(--pill); background: var(--citron); pointer-events: none; z-index: -1; }
+.header__nav, .chips--glide, .tabs { position: relative; isolation: isolate; }
+.header__nav { gap: clamp(.1rem, .8vw, .9rem); }
+.header__nav a { padding: .45rem .9rem; background: none; border-radius: var(--pill); }
+.header--scrolled .glide { background: var(--white); }
+.chips--glide .chip:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+.chips--glide .chip[aria-pressed=true] { background: var(--ink); color: var(--porcelain); }
+
+/* 4. Toggle Squash */
+.check input { appearance: none; position: relative; width: 3rem; height: 1.7rem; flex: none; border-radius: var(--pill); background: var(--stone); cursor: pointer; transition: background var(--fast); }
+.check input::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: 1.3rem; height: 1.3rem; border-radius: var(--pill); background: var(--white); transition: left .35s cubic-bezier(.3,1.5,.5,1), width .2s var(--ease); }
+.check input:checked { background: var(--ink); }
+.check input:checked::after { left: calc(100% - 1.5rem); background: var(--citron); }
+.check input:active::after { width: 1.8rem; }
+.check input:checked:active::after { left: calc(100% - 2rem); }
+
+/* 5. Origin-Aware Menu */
+.drop { position: relative; }
+.drop__btn { display: inline-flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 3rem; padding: .4rem 1.1rem; border: 1px solid var(--line); border-radius: var(--pill); background: var(--white); font-size: .875rem; font-weight: 500; white-space: nowrap; }
+.drop__btn svg { font-size: .7rem; transition: rotate var(--mid) var(--ease); }
+.drop--open .drop__btn svg { rotate: 180deg; }
+.drop__list { position: absolute; top: calc(100% + .4rem); right: 0; min-width: 100%; width: max-content; padding: .4rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 1.25rem 3rem rgb(20 21 18 / .18); z-index: 45; transform-origin: top right; transform: scale(.4); opacity: 0; visibility: hidden; transition: transform .32s cubic-bezier(.3,1.35,.5,1), opacity .18s, visibility .32s; }
+.drop--open .drop__list { transform: none; opacity: 1; visibility: visible; }
+.drop__list button { width: 100%; text-align: left; padding: .6rem .9rem; border-radius: .7rem; font-size: .875rem; }
+.drop__list button:hover, .drop__list button:focus-visible { background: var(--citron); outline: 0; box-shadow: none; }
+.drop__list button[aria-selected=true] { font-weight: 600; }
+.announce .drop__btn { min-height: 2rem; padding: 0 .8rem; gap: .45rem; background: transparent; color: var(--porcelain); border-color: rgb(255 255 255 / .3); font-size: .8125rem; }
+
+/* 7. Button to Progress */
+.progressbtn { position: relative; overflow: hidden; isolation: isolate; }
+.progressbtn > span { display: inline-flex; align-items: center; gap: .65rem; }
+.progressbtn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--citron); transform: scaleX(0); transform-origin: left; }
+.btn--citron.progressbtn::before { background: var(--stone); }
+.progressbtn--busy::before { animation: fill .65s var(--ease) forwards; }
+.progressbtn--done::before { transform: none; }
+.btn--ink.progressbtn--busy, .btn--ink.progressbtn--done { color: var(--porcelain); }
+.btn--ink.progressbtn--busy::before, .btn--ink.progressbtn--done::before { background: #4b5326; }
+@keyframes fill { to { transform: scaleX(1); } }
+
+/* 9. Hold to Confirm */
+.holdbtn { position: relative; overflow: hidden; isolation: isolate; min-height: 2.75rem; padding: .4rem 1.2rem; border: 1px solid var(--line); border-radius: var(--pill); font-size: .8125rem; font-weight: 600; user-select: none; touch-action: none; justify-self: start; }
+.holdbtn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--citron); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.holdbtn--on::before { transform: scaleX(1); transition: transform 1.2s linear; }
+
+/* 10. Liquid Heart */
+.liquid { width: 1.35rem; height: 1.35rem; overflow: visible; }
+.liquid__line { fill: none; stroke: currentColor; stroke-width: 38; stroke-linejoin: round; }
+.liquid__level { transform: translateY(560px); transition: transform .9s cubic-bezier(.4,.1,.3,1); }
+.liquid__wave { fill: var(--ink); }
+.wish--on .liquid__level { transform: translateY(-20px); }
+.wish--on .liquid__wave { animation: wave 1.1s linear 3; }
+@keyframes wave { to { transform: translateX(256px); } }
+
+.tabs button[aria-pressed=true] { background: var(--ink); color: var(--citron); }
+.cart__clear { margin-top: var(--s2); }

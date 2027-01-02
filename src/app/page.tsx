@@ -5,7 +5,7 @@ import { Finder } from '@/components/Finder';
 import { Img } from '@/components/Img';
 import { Newsletter } from '@/components/Newsletter';
 import { ProductCard } from '@/components/ProductCard';
-import { Recent } from '@/components/Shelves';
+import { NEW_SINCE } from '@/data/config';
 import { meta } from '@/lib/meta';
 
 export const metadata = { ...meta('Smart Comfort — Modern Footwear', 'Move with your own rhythm. AVENOR sneakers, loafers, heels, sandals, boots and slides for men and women, shipped internationally.', '/'), title: { absolute: 'AVENOR — Smart Comfort. Modern Footwear for Men and Women' } };
@@ -22,12 +22,12 @@ const CRAFT = [
 ];
 
 export default function Home() {
-  const fresh = [...PRODUCTS].filter((p) => p.flagship).sort((a, b) => b.released.localeCompare(a.released)).slice(0, 3);
+  const fresh = PRODUCTS.filter((p) => p.released >= NEW_SINCE).sort((a, b) => b.popularity - a.popularity);
   const best = [...PRODUCTS].filter((p) => p.flagship).sort((a, b) => b.popularity - a.popularity);
   return (
     <>
       <section className="hero">
-        <Img name="hero" alt="A woman and a man in ivory tailoring standing in a sunlit stone colonnade" sizes="(max-width: 800px) 240vw, 100vw" className="hero__img" eager />
+        <Img name="hero" alt="A woman and a man in ivory tailoring standing in a sunlit stone colonnade" sizes="100vw" className="hero__img" eager />
         <div className="wrap hero__content">
           <p className="eyebrow">AVENOR · Smart Comfort.</p>
           <h1 className="hero__title"><span className="l1">Move with</span> <span className="l2">your own</span> <span className="l3 mark">rhythm.</span></h1>
@@ -56,7 +56,7 @@ export default function Home() {
 
       <section className="section wrap" aria-labelledby="new-h">
         <div className="head" data-reveal><h2 id="new-h" className="display display--xl">New <span className="mark">arrivals</span></h2><Link href="/new-arrivals" className="textlink">View all new arrivals <Arrow /></Link></div>
-        <div className="grid grid--stagger">{fresh.map((p) => <ProductCard key={p.id} product={p} note="New" />)}</div>
+        <div className="rail">{fresh.map((p) => <ProductCard key={p.id} product={p} note="New" />)}</div>
       </section>
 
       <section className="split" aria-label="Shop by gender">
@@ -91,8 +91,6 @@ export default function Home() {
         <div className="head" data-reveal><h2 id="best-h" className="display display--xl">Best sellers</h2><Link href="/shop?sort=popular" className="textlink">Shop by popularity <Arrow /></Link></div>
         <div className="rail">{best.map((p) => <ProductCard key={p.id} product={p} />)}</div>
       </section>
-
-      <Recent />
 
       <section className="panel news" aria-labelledby="news-h">
         <div data-reveal>

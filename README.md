@@ -15,7 +15,7 @@ Deploy: push to GitHub and import into Vercel (or any Node host). Set NEXT_PUBLI
 |---|---|
 | Products, prices, stock, colours | src/data/products.ts |
 | Sizes and fit notes | src/data/sizes.ts |
-| Currencies (demo rates), shipping, promo codes, studio details | src/data/config.ts |
+| Currencies (sample rates), promo codes (`WALEED`), the 40% offer, new-arrivals date, studio details | src/data/config.ts |
 | Payment provider hook | src/lib/payments/provider.ts |
 | Photo mapping | scripts/images.py (run: `npm run images -- <folder with z1/ z2/> public/img`) |
 
@@ -45,3 +45,12 @@ Not used (another brand's name is visible): Men's sneakers (CLAE), Running sneak
 - A payment provider needs server keys, hosted card fields, webhooks and order storage.
 - Add rate limiting to /api/checkout. CSP allows inline scripts (needed by Next.js without nonces).
 - No security audit or Core Web Vitals field measurement has been done.
+
+## Offers and shipping
+- `WALEED` gives 20% off. Bags of US$1,000 or more get 40% off automatically. The two do not stack.
+- No shipping charge is added at checkout. Build delivery cost into product prices in `src/data/products.ts`.
+- The top bar text is written in `src/components/Header.tsx`.
+
+## New-arrival photos and colours
+`python scripts/variants.py <folder with sheet-*.jpg> <cut folder>` separates each colour from a line-up photo (needs `rembg[cpu]` and `scipy`).
+Then `npm run images -- <folder with z1/ z2/> public/img <folder with new photos> <cut folder>`.
